@@ -25,7 +25,7 @@ load_dotenv()
 
 # LLM 
 llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     temperature=0.7
 )
 
@@ -385,10 +385,13 @@ chatbot = graph.compile(checkpointer=checkpoint)
 
 # Helper functions for Streamlit frontend
 def get_all_threads():
-    all_threads = set()
+    all_threads = {}
     for ckpt in checkpoint.list(None):
-        all_threads.add(ckpt.config['configurable']['thread_id'])
+        thread_id = ckpt.config["configurable"]["thread_id"]
+        if thread_id not in all_threads:
+            all_threads[thread_id] = None
 
-    return list(all_threads)
+    # Return oldest-to-newest so the UI's reverse iteration shows newest first
+    return list(reversed(all_threads.keys()))
 
 
